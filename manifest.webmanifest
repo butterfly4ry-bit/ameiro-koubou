@@ -1,0 +1,19 @@
+{
+  "name": "あめいろ工房 — やさしい魔法使いの飴屋さん",
+  "short_name": "あめいろ工房",
+  "description": "素材をあつめて飴をつくり、お客さんの感想からその正体を少しずつ知っていく、ゆっくり遊べるお店づくりゲーム。",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e6d7b8",
+  "theme_color": "#e8d9ba",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

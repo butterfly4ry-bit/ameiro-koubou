@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8d9ba">
+<meta name="description" content="やさしい魔法使いの小さな飴屋さん。素材をあつめて、まだ知らない飴をつくるお店づくりゲーム。">
+<title>あめいろ工房 — やさしい魔法使いの飴屋さん</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="css/style.css?v=18">
+</head>
+<body>
+
+<div id="atmos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<div id="app">
+
+  <!-- ============ ヘッダー（木の看板） ============ -->
+  <header id="topbar">
+    <div class="sign sign-title">
+      <span class="shopname" id="shopName">あめいろ工房</span>
+    </div>
+    <div class="statusline">
+      <span class="stat" title="所持金"><i class="ico ico-coin"></i><b id="statGold">0</b>G</span>
+      <span class="stat" title="日にち"><i class="ico ico-day"></i><b id="statDay">1</b>日目</span>
+      <span class="stat" title="のこりの行動"><i class="ico ico-act"></i><b id="statAct">3</b></span>
+      <span class="stat" title="飴のストック"><i class="ico ico-candy"></i><b id="statCandy">0</b></span>
+    </div>
+  </header>
+
+  <!-- ============ メイン ============ -->
+  <main id="screens">
+
+    <!-- ---- 店内 ---- -->
+    <section class="screen" id="scr-shop">
+      <div class="roomwrap">
+        <canvas id="roomCanvas" width="240" height="150" aria-label="お店のようす"></canvas>
+        <div class="roomcaption" id="roomCaption">しずかな朝です。</div>
+      </div>
+      <div class="paper pad">
+        <p class="lead" id="shopLead"></p>
+        <div class="btnrow">
+          <button class="wbtn big" data-go="explore">🌿 素材をさがしに行く<i class="cost">行動 1</i></button>
+          <button class="wbtn big" data-go="market">🏘 街の商店へ<i class="cost">行動 1</i></button>
+          <button class="wbtn big" data-go="craft">🍬 飴をつくる<i class="cost">いつでも</i></button>
+          <button class="wbtn big accent" id="btnOpenShop">🔔 お店をひらく<i class="cost">一日が終わります</i></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- 探索 ---- -->
+    <section class="screen" id="scr-explore">
+      <h2 class="hd">どこへ行きましょう？</h2>
+      <div id="placeList" class="placelist"></div>
+      <div id="exploreResult" class="paper pad hidden">
+        <canvas id="placeCanvas" width="240" height="96"></canvas>
+        <p class="lead" id="exploreText"></p>
+        <div id="exploreGot" class="gotgrid"></div>
+        <div class="btnrow"><button class="wbtn" data-go="shop">お店にもどる</button></div>
+      </div>
+    </section>
+
+    <!-- ---- 商店 ---- -->
+    <section class="screen" id="scr-market">
+      <h2 class="hd">街の商店</h2>
+      <p class="sub" id="marketSub">「いらっしゃい。今日はいいものが入ってるよ」</p>
+      <div id="marketList" class="shelf"></div>
+      <div class="btnrow"><button class="wbtn" data-go="shop">お店にもどる</button></div>
+    </section>
+
+    <!-- ---- 飴づくり ---- -->
+    <section class="screen" id="scr-craft">
+      <h2 class="hd">飴をつくる</h2>
+      <div class="craftlayout">
+        <div class="paper pad potarea">
+          <canvas id="potCanvas" width="120" height="96"></canvas>
+          <div id="potSlots" class="potslots"></div>
+          <p class="hint" id="craftHint">素材をえらんで、なべに入れましょう。</p>
+          <div class="btnrow">
+            <button class="wbtn accent" id="btnCook">✨ 煮つめる</button>
+            <button class="wbtn" id="btnClearPot">もどす</button>
+          </div>
+        </div>
+        <div class="paper pad">
+          <h3 class="hd3">もっている素材</h3>
+          <div id="matList" class="matgrid"></div>
+        </div>
+      </div>
+      <div class="btnrow"><button class="wbtn" data-go="shop">お店にもどる</button></div>
+    </section>
+
+    <!-- ---- 接客 ---- -->
+    <section class="screen" id="scr-serve">
+      <div class="servewrap">
+        <canvas id="guestCanvas" width="180" height="130"></canvas>
+        <div class="speech" id="guestSpeech">…</div>
+      </div>
+      <div class="paper pad">
+        <p class="guestinfo" id="guestInfo"></p>
+        <div id="serveChoices" class="candygrid"></div>
+        <div class="btnrow" id="serveActions"></div>
+      </div>
+    </section>
+
+    <!-- ---- 図鑑 ---- -->
+    <section class="screen" id="scr-book">
+      <h2 class="hd">レシピ帳</h2>
+      <div class="tabs">
+        <button class="tab on" data-tab="recipes">飴のレシピ</button>
+        <button class="tab" data-tab="mats">素材のこと</button>
+      </div>
+      <div id="bookRecipes" class="booklist"></div>
+      <div id="bookMats" class="booklist hidden"></div>
+      <div class="btnrow"><button class="wbtn" data-go="shop">お店にもどる</button></div>
+    </section>
+
+    <!-- ---- 依頼 ---- -->
+    <section class="screen" id="scr-quest">
+      <h2 class="hd">とどいた手紙</h2>
+      <div id="questList" class="questlist"></div>
+      <div class="btnrow"><button class="wbtn" data-go="shop">お店にもどる</button></div>
+    </section>
+
+    <!-- ---- 模様がえ ---- -->
+    <section class="screen" id="scr-decor">
+      <h2 class="hd">お店の模様がえ</h2>
+      <div class="roomwrap small">
+        <canvas id="decorCanvas" width="240" height="150"></canvas>
+      </div>
+      <div class="tabs" id="decorTabs"></div>
+      <div id="decorList" class="shelf"></div>
+      <div class="btnrow"><button class="wbtn" data-go="shop">お店にもどる</button></div>
+    </section>
+
+    <!-- ---- 設定 ---- -->
+    <section class="screen" id="scr-config">
+      <h2 class="hd">つくえの引き出し</h2>
+      <div class="paper pad">
+        <h3 class="hd3">お店の名前</h3>
+        <div class="btnrow">
+          <input id="nameInput" class="tinput" maxlength="12" placeholder="あめいろ工房">
+          <button class="wbtn" id="btnRename">かえる</button>
+        </div>
+        <h3 class="hd3">セーブ</h3>
+        <p class="hint">お店をひらいて一日を終えるたびに、自動で記録されます。</p>
+        <div class="btnrow">
+          <button class="wbtn" id="btnSave">📖 いま記録する</button>
+          <button class="wbtn" id="btnLoad">↩ 記録から読みこむ</button>
+        </div>
+        <div class="btnrow">
+          <button class="wbtn" id="btnExport">📤 記録を書き出す</button>
+          <button class="wbtn" id="btnImport">📥 記録を読みこむ</button>
+        </div>
+        <textarea id="saveBox" class="tarea hidden" spellcheck="false"></textarea>
+        <h3 class="hd3">はじめから</h3>
+        <div class="btnrow"><button class="wbtn danger" id="btnReset">最初からやりなおす</button></div>
+        <h3 class="hd3">あそびかた</h3>
+        <p class="hint">
+          素材をあつめて飴をつくり、お客さんに食べてもらうと、その飴がどんな飴なのか少しずつ分かっていきます。
+          わかったことはレシピ帳に書きこまれます。<br>
+          一日にできる行動は3回まで（探索・買いもの）。飴づくりは何度でもできます。<br>
+          「お店をひらく」と、お客さんがやってきて一日が終わります。
+        </p>
+      </div>
+      <div class="btnrow"><button class="wbtn" data-go="shop">お店にもどる</button></div>
+    </section>
+
+  </main>
+
+  <!-- ============ ナビ ============ -->
+  <nav id="navbar">
+    <button class="nav on" data-go="shop"><span>🏠</span>お店</button>
+    <button class="nav" data-go="craft"><span>🍬</span>飴づくり</button>
+    <button class="nav" data-go="book"><span>📖</span>レシピ帳</button>
+    <button class="nav" data-go="quest"><span>✉️</span>手紙<i class="badge hidden" id="questBadge"></i></button>
+    <button class="nav" data-go="decor"><span>🪴</span>模様がえ</button>
+    <button class="nav" data-go="config"><span>🗝</span>引き出し</button>
+  </nav>
+
+</div>
+
+<!-- モーダル -->
+<div id="modal" class="modal hidden">
+  <div class="modalbox paper">
+    <h3 id="modalTitle" class="hd3"></h3>
+    <div id="modalBody"></div>
+    <div class="btnrow" id="modalBtns"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/pixel.js?v=18"></script>
+<script src="js/data.js?v=18"></script>
+<script src="js/art.js?v=18"></script>
+<script src="js/engine.js?v=18"></script>
+<script src="js/ui.js?v=18"></script>
+<script src="js/main.js?v=18"></script>
+</body>
+</html>
