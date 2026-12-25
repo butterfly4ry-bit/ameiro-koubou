@@ -7,9 +7,9 @@
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#e6d7b8",
-  "theme_color": "#e8d9ba",
+  "orientation": "any",
+  "background_color": "#4b382a",
+  "theme_color": "#4b382a",
   "categories": ["games", "entertainment"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

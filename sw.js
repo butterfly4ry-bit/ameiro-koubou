@@ -1,15 +1,18 @@
 /* あめいろ工房 — オフライン用のちいさな番人 */
-var CACHE = 'ameiro-v18';
+var CACHE = 'ameiro-v20';
 var ASSETS = [
   './',
   './index.html',
-  './css/style.css?v=18',
-  './js/pixel.js?v=18',
-  './js/data.js?v=18',
-  './js/art.js?v=18',
-  './js/engine.js?v=18',
-  './js/ui.js?v=18',
-  './js/main.js?v=18',
+  './css/style.css?v=20',
+  './js/util.js?v=20',
+  './js/data.js?v=20',
+  './js/engine.js?v=20',
+  './js/sound.js?v=20',
+  './js/gl.js?v=20',
+  './js/models.js?v=20',
+  './js/world.js?v=20',
+  './js/ui.js?v=20',
+  './js/main.js?v=20',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

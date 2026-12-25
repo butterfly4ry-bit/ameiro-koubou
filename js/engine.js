@@ -26,6 +26,9 @@
       decor: { wall: 'w_plain', floor: 'f_plank', window: 'v_plain', shelf: 's_jars', counter: 'c_wood', corner: 'p_none' },
       market: null,
       metCust: {},
+      looks: {},                 // key -> いちばん新しい仕上がり {mix, twist, gloss, stars}
+      display: [null, null, null, null, null],   // 窓辺に飾った飴 {key, look}
+      opt: { snd: 1, bgm: 1 },
       totalEarned: 0,
       totalSold: 0
     };
@@ -205,7 +208,7 @@
   function potCapacity() { return S.upgrades.bigpot ? 4 : 3; }
   function batchSize() { return S.upgrades.kiln ? 5 : 3; }
 
-  function cook(rawIds) {
+  function cook(rawIds, look) {
     var matIds = [];
     (rawIds || []).forEach(function (id) { if (matIds.indexOf(id) < 0) matIds.push(id); });
     if (!matIds.length) return { ok: false, msg: '素材を入れてください。' };
@@ -221,6 +224,7 @@
     var reg = registerRecipe(key);
     var n = batchSize();
     S.stock[key] = (S.stock[key] || 0) + n;
+    if (look) S.looks[key] = look;
     return { ok: true, key: key, count: n, isNew: reg.isNew, candy: makeCandy(key) };
   }
 
@@ -273,6 +277,35 @@
     return true;
   }
 
+  /* -------------------------------------------------- 仕上がりと、窓辺の飾り */
+  function starsOf(key) { var l = S.looks[key]; return l ? l.stars || 1 : 1; }
+  function putDisplay(i, key) {
+    if (!S.stock[key]) return false;
+    takeDisplay(i);
+    S.stock[key]--; if (S.stock[key] <= 0) delete S.stock[key];
+    S.display[i] = { key: key, look: S.looks[key] || null };
+    save(); return true;
+  }
+  function takeDisplay(i) {
+    var d = S.display[i]; if (!d) return false;
+    S.stock[d.key] = (S.stock[d.key] || 0) + 1; S.display[i] = null; save(); return true;
+  }
+  /* 飾った飴が、その人の目にとまる強さ */
+  function allure(cust) {
+    var v = 0;
+    S.display.forEach(function (d) {
+      if (!d) return; var cd = makeCandy(d.key);
+      cd.traits.forEach(function (t) { if (cust.likes.indexOf(t) >= 0) v += .8; });
+      v += cust.rareLove * cd.rarityScore * .08;
+    });
+    return v;
+  }
+  /* 飾りについて、いま分かっている特徴 */
+  function displayTraits() {
+    var o = {}; S.display.forEach(function (d) { var r = d && S.recipes[d.key]; if (r) r.known.forEach(function (t) { o[t] = 1; }); });
+    return Object.keys(o);
+  }
+
   /* -------------------------------------------------- 値段とお客さん */
   function shopMult() {
     var m = 1;
@@ -300,7 +333,7 @@
     var base = (cd.pmin + cd.pmax) / 2;
     var factor = 1 + .17 * e.like - .16 * e.dislike + cust.rareLove * ((cd.rarityScore / 9) + (cd.combos ? .3 : 0));
     if (e.novel) factor += cust.rareLove * .3;
-    factor *= cust.budget * shopMult();
+    factor *= cust.budget * shopMult() * (1 + .04 * (starsOf(cd.key) - 1));
     var p = Math.round(base * factor / 2) * 2;
     p = Math.max(Math.round(cd.pmin * .7), Math.min(Math.round(cd.pmax * 1.5), p));
     return { price: Math.max(4, p), ev: e };
@@ -340,7 +373,7 @@
   var VERDICT_LINES = {
     bright: {
       great: ['「わあっ、これすごく好き！　また来ます！」', '「今日いちばんの当たりです！」'],
-      good: ['「うん、おいしい。これは good ですね」', '「なかなかいい飴じゃないですか」'],
+      good: ['「うん、おいしい。これ、好きですね」', '「なかなかいい飴じゃないですか」'],
       ok: ['「悪くないです。ふつうにおいしい」', '「うん、ごちそうさま」'],
       meh: ['「……ええと、私の好みではないかも」', '「ごめんなさい、ちょっと苦手かも」']
     },
@@ -479,7 +512,9 @@
       out.push(wq); pool.splice(pool.indexOf(wq), 1);
     }
     while (out.length < n && pool.length) {
-      var i = Math.floor(Math.random() * pool.length);
+      var ws = pool.map(function (c) { return 1 + allure(c); });
+      var x = Math.random() * ws.reduce(function (a, b) { return a + b; }, 0), i = 0;
+      while (i < pool.length - 1 && (x -= ws[i]) > 0) i++;
       out.push(pool[i]); pool.splice(i, 1);
     }
     return out;
@@ -514,23 +549,6 @@
     S.decor[d.slot] = id; save(); return true;
   }
 
-  /* 棚に並ぶ瓶の色（作った飴から） */
-  function sat(hex) {
-    var c = PX.hex2rgb(hex);
-    var mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]);
-    return (mx - mn) / 255 + (1 - mx / 255) * .25;
-  }
-  function jarColors() {
-    var keys = Object.keys(S.recipes);
-    if (!keys.length) return ['#e2919a', '#f0d15c', '#8fc0e0'];
-    var cols = keys.map(function (k) { return makeCandy(k).color1; });
-    cols.sort(function (a, b) { return sat(b) - sat(a); });
-    return cols.slice(0, 6);
-  }
-  function showCandies() {
-    return Object.keys(S.stock).slice(0, 3).map(function (k) { return makeCandy(k); });
-  }
-
   global.ENG = {
     SAVE_KEY: SAVE_KEY,
     state: state, setState: setState, freshState: freshState,
@@ -542,6 +560,6 @@
     openQuests: openQuests, refreshQuests: refreshQuests, questsFor: questsFor, candyMeetsQuest: candyMeetsQuest,
     pickGuests: pickGuests, stockCount: stockCount, endDay: endDay,
     buyUpgrade: buyUpgrade, buyDecor: buyDecor, equipDecor: equipDecor,
-    jarColors: jarColors, showCandies: showCandies, shopMult: shopMult
+    shopMult: shopMult, starsOf: starsOf, putDisplay: putDisplay, takeDisplay: takeDisplay, displayTraits: displayTraits
   };
 })(window);
